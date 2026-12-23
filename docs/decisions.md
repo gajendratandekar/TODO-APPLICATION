@@ -27,3 +27,19 @@ Agreed with the project owner on 2026-12-23. If another document disagrees, this
 | D14 | Rate limit: 60 requests per minute per logged-in user, on `todo` only. There is no login limit yet; add one before the app is put online. |
 | D15 | If Valkey is down, `todo` keeps working without the limit and records a warning. `/health` reports that Valkey is down. Look at this again in issue #8, because a Kubernetes readiness probe could then stop traffic. |
 | D16 | `docs/fde-notes.md` stays on the owner's computer only. `.claude/settings.json` is uploaded, so the plugins are set up with the project. |
+
+## Database (issue #2)
+
+| # | Decision |
+| :--- | :--- |
+| D17 | Every `id` is a UUID stored as text. |
+| D18 | The database also refuses bad data: a repeated email or an unknown status. |
+| D19 | Each service creates its own tables when it starts. |
+| D20 | Use `golang-migrate` with its `sqlite` driver, which uses `modernc.org/sqlite` (no C compiler needed). |
+| D21 | Database tests: `up`, `down`, then `up` again works; a repeated email is refused; an unknown status is refused. |
+
+## Notes for later issues (found while doing #2)
+
+- **#4 (auth):** lower-case the email before saving and looking it up. The database only ignores capitals for English letters A to Z.
+- **#4 and #5:** at startup, `Up()` returns `migrate.ErrNoChange` when the tables already exist. Treat that as success.
+- **#5 (todo):** two todos can be saved in the same second. Decide how to keep the newest-first order stable.

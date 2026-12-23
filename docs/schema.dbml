@@ -1,0 +1,26 @@
+// auth and todo each have their own SQLite file.
+// Times are UTC text, for example 2026-12-23T11:00:00Z.
+
+// Database: auth.db
+Table users {
+  id text [pk, note: 'UUID']
+  email text [not null, unique, note: 'compared without caring about capital letters']
+  password_hash text [not null, note: 'bcrypt; never the plain password']
+  created_at text [not null]
+}
+
+// Database: todos.db
+// user_id is the id from users. No foreign key: it is in another database file.
+Table todos {
+  id text [pk, note: 'UUID']
+  user_id text [not null]
+  title text [not null]
+  description text [not null, default: '']
+  status text [not null, default: 'pending', note: 'pending, in_progress or completed']
+  created_at text [not null]
+  updated_at text [not null]
+
+  indexes {
+    (user_id, created_at) [note: 'for listing one user\'s todos, newest first']
+  }
+}
