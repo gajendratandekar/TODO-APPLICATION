@@ -59,3 +59,15 @@ Agreed with the project owner on 2026-12-23. If another document disagrees, this
 | D30 | Each service starts from `services/<name>/cmd/<name>/main.go`. |
 | D31 | Tests: the API file is valid; `/docs` and `/openapi.yaml` answer; the file lists every request and status code from the user stories. |
 | D32 | `/health` answers `200` or `503` with `{"status": "ok" or "unavailable", "checks": {...}}`, naming each part it checks (`sqlite`, and for `todo` also `valkey`). This is not the error shape of D28. |
+
+## Auth service (issue #4), chosen by the supervisor under D24
+
+| # | Decision |
+| :--- | :--- |
+| D33 | The token is signed with HS256 using `github.com/golang-jwt/jwt/v5`. It holds the user id (`sub`), the time it was made (`iat`) and the expiry (`exp`). |
+| D34 | The shared secret is `JWT_SECRET`, at least 32 characters, with no spaces or `#`. It is read from the environment, or else from `.env` in the project root (the folder that contains `.git`, found by looking upwards). No other `.env` is read. The service refuses to start without a valid secret. Both services do this the same way. |
+| D35 | Spaces around an email are removed and it is saved in lower case. It must be a plain address such as `name@example.com`. Request bodies over 1 MB are refused with `400`. An email is at most 254 characters. |
+| D36 | Passwords use `bcrypt` with its default strength. Login takes about the same time for an unknown email as for a wrong password. |
+| D37 | The database file is `auth.db` in the folder the service is started from; `AUTH_DB` changes it. The log shows method, path and status, never bodies or tokens. |
+| D38 | Tests: every scenario in `features/auth.feature` and every point of US-01 and US-02 is tested through HTTP with a real temporary database, plus `/health` answering `200` and `503`, and no password or hash in any response or log. |
+| D39 | The 72-byte limit gives `400` at registration; at login a longer password gives `401 invalid_credentials`. An unknown address or wrong method gets the plain `404` or `405`, and only API requests are logged. |

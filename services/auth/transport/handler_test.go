@@ -2,19 +2,21 @@ package transport_test
 
 import (
 	"io"
+	"log"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"strings"
 	"testing"
 
+	"github.com/gajendratandekar/fde-todo-app/services/auth/endpoint"
 	"github.com/gajendratandekar/fde-todo-app/services/auth/transport"
 )
 
 // get sends a GET request and follows redirects, as a browser does.
 func get(t *testing.T, path string) (*http.Response, string) {
 	t.Helper()
-	server := httptest.NewServer(transport.NewHandler())
+	server := httptest.NewServer(transport.NewHandler(endpoint.Set{}, log.Default()))
 	t.Cleanup(server.Close)
 
 	response, err := server.Client().Get(server.URL + path)

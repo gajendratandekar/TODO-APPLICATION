@@ -23,8 +23,9 @@ paths:
                 $ref: "#/components/schemas/User"
         "400":
           description: >-
-            `validation_error`: the email is missing or invalid, or the password
-            is shorter than 8 characters or longer than 72 bytes.
+            `validation_error`: the body is not a JSON object or is larger than
+            1 MB, the email is missing, invalid or longer than 254 characters, or
+            the password is shorter than 8 characters or longer than 72 bytes.
           content:
             application/json:
               schema:
@@ -55,7 +56,10 @@ paths:
               schema:
                 $ref: "#/components/schemas/TokenResponse"
         "400":
-          description: "`validation_error`: the email or password is missing."
+          description: >-
+            `validation_error`: the body is not a JSON object or is larger than
+            1 MB, the email or password is missing, or the email is longer than
+            254 characters.
           content:
             application/json:
               schema:
