@@ -1,0 +1,4 @@
+# Keep secrets, databases and local programs out of the image build.
+**/.env
+**/*.db*
+**/*.exe

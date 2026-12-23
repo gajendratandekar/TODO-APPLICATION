@@ -101,3 +101,15 @@ The owner asked to start issue #7, to use the recommended options, and agreed to
 | D50 | Three scripts in `loadtest/`: `crud.js` (create, list, read, update, delete), `errors.js` (wrong requests get the right error) and `ratelimit.js` (too many requests get `429`). The load is small: at most 5 virtual users for at most 30 seconds. |
 | D51 | A run passes only if every check succeeds and, in `crud.js`, 95% of `todo` requests finish within 500 ms. Each user stays under the rate limit except in `ratelimit.js`. |
 | D52 | Tests run against local services with temporary databases, with a real Valkey. How to run them, and the results, are in `loadtest/README.md`. |
+
+## Kubernetes (issue #8), chosen by the supervisor
+
+The owner asked to start issue #8 and agreed to install `k3d` 5.9.0 and download the container images it needs.
+
+| # | Decision |
+| :--- | :--- |
+| D53 | A local `k3d` cluster named `todo`, with one node. It is reachable only from this computer: `auth` on http://localhost:8081 and `todo` on http://localhost:8082. The Traefik and load balancer extras are left out. |
+| D54 | Each service has a `Dockerfile` in its folder: built with the official `golang` image, run on `gcr.io/distroless/static-debian12` as a non-root user. |
+| D55 | The Kubernetes files are in `k8s/`. Each service runs one copy, because SQLite allows one writer, and keeps its database on a persistent volume, so data survives a restart. |
+| D56 | `JWT_SECRET` is given to Kubernetes as a Secret made from the local `.env` file. It is never written into a file in Git. |
+| D57 | This settles D15: the `todo` readiness check uses `/openapi.yaml`, not `/health`, so `todo` keeps receiving requests while Valkey is down. |

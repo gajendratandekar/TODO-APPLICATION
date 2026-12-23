@@ -26,3 +26,6 @@ dist/
 Thumbs.db
 .vscode/
 .idea/
+
+# Saved container images (see k8s/README.md)
+app.tar

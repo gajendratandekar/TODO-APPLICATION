@@ -1,0 +1,4 @@
+# "**/" matches in every folder, not only the top one.
+**/.env
+**/*.db*
+**/*.exe

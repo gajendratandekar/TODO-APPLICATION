@@ -1,0 +1,173 @@
+# Everything the app needs in Kubernetes. See k8s/README.md.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: todo
+---
+# A volume claim asks for disk space that survives restarts.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: auth-data
+  namespace: todo
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 100Mi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: todo-data
+  namespace: todo
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 100Mi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: auth
+  namespace: todo
+spec:
+  replicas: 1
+  # Stop the old copy before starting a new one: SQLite allows one writer.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels: {app: auth}
+  template:
+    metadata:
+      labels: {app: auth}
+    spec:
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        fsGroup: 65532
+      containers:
+        - name: auth
+          image: fde-auth:local
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8081
+          env:
+            - name: AUTH_DB
+              value: /data/auth.db
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef: {name: jwt, key: JWT_SECRET}
+          readinessProbe:
+            httpGet: {path: /health, port: 8081}
+          livenessProbe:
+            httpGet: {path: /openapi.yaml, port: 8081}
+          volumeMounts:
+            - {name: data, mountPath: /data}
+      volumes:
+        - name: data
+          persistentVolumeClaim: {claimName: auth-data}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: todo
+  namespace: todo
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels: {app: todo}
+  template:
+    metadata:
+      labels: {app: todo}
+    spec:
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        fsGroup: 65532
+      containers:
+        - name: todo
+          image: fde-todo:local
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8082
+          env:
+            - name: TODO_DB
+              value: /data/todos.db
+            - name: VALKEY_ADDR
+              value: valkey:6379
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef: {name: jwt, key: JWT_SECRET}
+          # Not /health: it fails while Valkey is down, and todo must keep working then.
+          readinessProbe:
+            httpGet: {path: /openapi.yaml, port: 8082}
+          livenessProbe:
+            httpGet: {path: /openapi.yaml, port: 8082}
+          volumeMounts:
+            - {name: data, mountPath: /data}
+      volumes:
+        - name: data
+          persistentVolumeClaim: {claimName: todo-data}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: valkey
+  namespace: todo
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: valkey}
+  template:
+    metadata:
+      labels: {app: valkey}
+    spec:
+      containers:
+        - name: valkey
+          image: valkey/valkey:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 6379
+          readinessProbe:
+            exec:
+              command: [valkey-cli, ping]
+---
+# A NodePort service can be reached from outside the cluster.
+apiVersion: v1
+kind: Service
+metadata:
+  name: auth
+  namespace: todo
+spec:
+  type: NodePort
+  selector: {app: auth}
+  ports:
+    - {port: 8081, targetPort: 8081, nodePort: 30081}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: todo
+  namespace: todo
+spec:
+  type: NodePort
+  selector: {app: todo}
+  ports:
+    - {port: 8082, targetPort: 8082, nodePort: 30082}
+---
+# Valkey is only reachable from inside the cluster.
+apiVersion: v1
+kind: Service
+metadata:
+  name: valkey
+  namespace: todo
+spec:
+  selector: {app: valkey}
+  ports:
+    - {port: 6379, targetPort: 6379}
