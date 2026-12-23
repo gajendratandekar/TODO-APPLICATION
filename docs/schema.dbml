@@ -1,5 +1,5 @@
 // auth and todo each have their own SQLite file.
-// Times are UTC text, for example 2026-12-23T11:00:00Z.
+// Times are UTC text. auth: 2026-12-23T11:00:00Z. todo: 2026-12-23T11:00:00.000000Z.
 
 // Database: auth.db
 Table users {

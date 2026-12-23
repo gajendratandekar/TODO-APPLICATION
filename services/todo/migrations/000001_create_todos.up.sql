@@ -1,5 +1,5 @@
 -- user_id is the id from the auth database, so there is no foreign key.
--- Times are UTC text, for example 2026-12-23T11:00:00Z.
+-- Times are UTC text, with six decimals, for example 2026-12-23T11:00:00.000000Z.
 CREATE TABLE todos (
     id          TEXT NOT NULL PRIMARY KEY,
     user_id     TEXT NOT NULL,

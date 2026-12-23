@@ -2,6 +2,7 @@ package transport_test
 
 import (
 	"io"
+	"log"
 	"net/http"
 	"net/http/httptest"
 	"regexp"
@@ -9,11 +10,12 @@ import (
 	"testing"
 
 	todo "github.com/gajendratandekar/fde-todo-app/services/todo"
+	"github.com/gajendratandekar/fde-todo-app/services/todo/endpoint"
 	"github.com/gajendratandekar/fde-todo-app/services/todo/transport"
 )
 
 func TestServesDocsAndSpec(t *testing.T) {
-	server := httptest.NewServer(transport.NewHandler())
+	server := httptest.NewServer(transport.NewHandler(endpoint.Set{}, log.New(io.Discard, "", 0)))
 	defer server.Close()
 
 	// get follows redirects, as a browser does.

@@ -71,3 +71,15 @@ Agreed with the project owner on 2026-12-23. If another document disagrees, this
 | D37 | The database file is `auth.db` in the folder the service is started from; `AUTH_DB` changes it. The log shows method, path and status, never bodies or tokens. |
 | D38 | Tests: every scenario in `features/auth.feature` and every point of US-01 and US-02 is tested through HTTP with a real temporary database, plus `/health` answering `200` and `503`, and no password or hash in any response or log. |
 | D39 | The 72-byte limit gives `400` at registration; at login a longer password gives `401 invalid_credentials`. An unknown address or wrong method gets the plain `404` or `405`, and only API requests are logged. |
+
+## Todo service (issue #5), chosen by the supervisor under D24
+
+| # | Decision |
+| :--- | :--- |
+| D40 | `todo` talks to Valkey with the `github.com/redis/go-redis/v9` library, which also starts when Valkey is off. Unit tests use `miniredis`, a pretend Valkey written in Go. |
+| D41 | The limit counts in one-minute windows per user, starting at the first request, so up to 120 requests can pass in a short burst across two windows. `Retry-After` is the number of seconds left in the window. `/health` and `/docs` are not limited. As in D39, an unknown address or wrong method gets the plain `404` or `405`. |
+| D42 | Only HS256 tokens with an expiry and a user id are accepted. |
+| D43 | Times have six decimal places, so the newest-first order works within one second. Ties are ordered by `id`. |
+| D44 | Title and description lengths are counted in characters. In an update, a missing or `null` field stays as it is. |
+| D45 | Settings: `TODO_DB` (default `todos.db`) and `VALKEY_ADDR` (default `localhost:6379`). |
+| D46 | Tests: every scenario in `features/todo.feature` and every point of US-03 to US-08, through HTTP with a real temporary database and `miniredis`, including Valkey being down. |
