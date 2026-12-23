@@ -11,7 +11,7 @@ Agreed with the project owner on 2026-12-23. If another document disagrees, this
 | D3 | No web page. The app is used through Swagger UI. |
 | D4 | Install Go first. Add Docker Desktop (for Valkey) when work on the todo service starts, after checking company licence rules. |
 | D5 | The GitHub repository is private: `gajendratandekar/fde-todo-app`. |
-| D6 | One Claude only, with helpers added later. |
+| D6 | Learn the multi-agent way. The main Claude session is the supervisor and is the only one the owner talks to. Workers: `issue-creator`, `auth-developer`, `todo-developer`, `code-reviewer` (read-only), `tester`. The supervisor explains each step. Changed on 2026-12-23; before this, the plan was one Claude only. |
 
 ## How the app behaves
 
@@ -26,4 +26,4 @@ Agreed with the project owner on 2026-12-23. If another document disagrees, this
 | D13 | The task list shows newest first, using `limit` (default 20, maximum 100) and `offset`. |
 | D14 | Rate limit: 60 requests per minute per logged-in user, on `todo` only. There is no login limit yet; add one before the app is put online. |
 | D15 | If Valkey is down, `todo` keeps working without the limit and records a warning. `/health` reports that Valkey is down. Look at this again in issue #8, because a Kubernetes readiness probe could then stop traffic. |
-| D16 | `docs/fde-notes.md` and `.claude/settings.json` stay on the owner's computer only. |
+| D16 | `docs/fde-notes.md` stays on the owner's computer only. `.claude/settings.json` is uploaded, so the plugins are set up with the project. |
