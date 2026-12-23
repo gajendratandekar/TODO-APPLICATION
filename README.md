@@ -41,7 +41,7 @@ Client / Swagger UI / k6
 ├── services/                   # The auth and todo Go services
 ├── tests/                      # End-to-end tests (see tests/README.md)
 ├── k8s/                        # (Upcoming) Kubernetes manifests for k3d/kind
-└── loadtest/                   # (Upcoming) k6 load test scripts
+└── loadtest/                   # k6 load tests (see loadtest/README.md)
 ```
 
 ---

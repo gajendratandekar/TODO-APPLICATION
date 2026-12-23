@@ -90,3 +90,14 @@ Agreed with the project owner on 2026-12-23. If another document disagrees, this
 | :--- | :--- |
 | D47 | The tests are written in Go, in `tests/` with its own `go.mod`. They build and start both services with a temporary secret and temporary databases. No Gherkin library: each test is named after its scenario. |
 | D48 | Tests: every scenario in both `.feature` files. The rate limit scenario needs a real Valkey at `E2E_VALKEY_ADDR`; without it, that test is reported as skipped. |
+
+## Load tests (issue #7), chosen by the supervisor
+
+The owner asked to start issue #7, to use the recommended options, and agreed to install `k6`.
+
+| # | Decision |
+| :--- | :--- |
+| D49 | Load tests use `k6` 2.4.0. `k6` scripts are JavaScript, the one exception to "Go is the project language". |
+| D50 | Three scripts in `loadtest/`: `crud.js` (create, list, read, update, delete), `errors.js` (wrong requests get the right error) and `ratelimit.js` (too many requests get `429`). The load is small: at most 5 virtual users for at most 30 seconds. |
+| D51 | A run passes only if every check succeeds and, in `crud.js`, 95% of `todo` requests finish within 500 ms. Each user stays under the rate limit except in `ratelimit.js`. |
+| D52 | Tests run against local services with temporary databases, with a real Valkey. How to run them, and the results, are in `loadtest/README.md`. |
