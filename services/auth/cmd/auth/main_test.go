@@ -33,6 +33,7 @@ func inTempProject(t *testing.T) string {
 	t.Chdir(dir)
 	t.Setenv("JWT_SECRET", "")
 	t.Setenv("AUTH_DB", "")
+	t.Setenv("OTEL_EXPORTER_OTLP_ENDPOINT", "")
 	return root
 }
 

@@ -37,7 +37,7 @@ func NewHandler(endpoints endpoint.Set, logger *log.Logger) http.Handler {
 	mux.HandleFunc("GET /openapi.yaml", serveSpec)
 	// A request for /docs is redirected to /docs/ by the mux.
 	mux.Handle("/docs/", v5emb.New("Auth Service API", "/openapi.yaml", "/docs/"))
-	return mux
+	return observe(mux)
 }
 
 // decode reads the JSON request body into a T. Unknown fields are ignored.

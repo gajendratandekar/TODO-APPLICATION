@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/go-kit/kit/endpoint"
+	"go.opentelemetry.io/otel/trace"
 
 	"github.com/gajendratandekar/fde-todo-app/services/todo/store"
 )
@@ -28,7 +29,10 @@ func (RateLimitedError) Error() string { return "too many requests, try again la
 func rateLimit(limiter *store.Limiter, logger *log.Logger) endpoint.Middleware {
 	return func(next endpoint.Endpoint) endpoint.Endpoint {
 		return func(ctx context.Context, request any) (any, error) {
+			// A child of the request span, made by the same tracer provider.
+			_, span := trace.SpanFromContext(ctx).TracerProvider().Tracer("todo").Start(ctx, "rate limit check")
 			count, left, err := limiter.Count(ctx, userID(ctx))
+			span.End()
 			switch {
 			case errors.Is(err, context.Canceled):
 				// The client went away; this says nothing about Valkey.

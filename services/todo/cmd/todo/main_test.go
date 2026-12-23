@@ -36,6 +36,7 @@ func inTempProject(t *testing.T) string {
 	t.Setenv("JWT_SECRET", "")
 	t.Setenv("TODO_DB", "")
 	t.Setenv("VALKEY_ADDR", miniredis.RunT(t).Addr())
+	t.Setenv("OTEL_EXPORTER_OTLP_ENDPOINT", "")
 	return root
 }
 

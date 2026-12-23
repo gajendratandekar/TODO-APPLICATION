@@ -72,6 +72,50 @@ kubectl --context k3d-todo -n todo rollout restart deployment/todo
 
 For the other service, change only three things: `fde-todo:local` to `fde-auth:local`, `services/todo` to `services/auth`, and `deployment/todo` to `deployment/auth`. Keep every other `todo`: it is also the name of the cluster.
 
+## Monitoring
+
+- **Prometheus** collects numbers from both services (their `/metrics` page).
+- **Grafana** draws those numbers as charts.
+- **Jaeger** shows the timing of single requests (called traces).
+
+**If you made your cluster before monitoring was added,** first update the app: run the `docker build` ... `Remove-Item` block from "First time" again, then:
+
+```powershell
+kubectl --context k3d-todo apply -f k8s/app.yaml
+kubectl --context k3d-todo -n todo rollout restart deployment/auth deployment/todo
+```
+
+Then start the three tools:
+
+```powershell
+kubectl --context k3d-todo apply -f k8s/monitoring.yaml
+kubectl --context k3d-todo -n todo wait --for=condition=available deployment --all --timeout=300s
+```
+
+Until these are running, the service logs may show errors about sending traces. They are harmless.
+
+A **port-forward** connects a port on your computer to a program inside the cluster. A **dashboard** is a page of charts. To open a tool, run its command in a new PowerShell window, leave that window open, and visit the address. `Ctrl+C` closes it.
+
+```powershell
+kubectl --context k3d-todo -n todo port-forward svc/grafana 3000:3000
+```
+
+Grafana: http://localhost:3000 shows the "FDE Todo App" charts. Use the app for a minute to see lines.
+
+```powershell
+kubectl --context k3d-todo -n todo port-forward svc/jaeger 16686:16686
+```
+
+Jaeger: http://localhost:16686, choose the service `todo` and the operation `GET /v1/todos` (after you have listed your tasks once), then press **Find Traces**. Without an operation you mostly see Kubernetes checking the service (`GET /openapi.yaml`), which also adds a little traffic to the charts.
+
+```powershell
+kubectl --context k3d-todo -n todo port-forward svc/prometheus 9090:9090
+```
+
+Prometheus: http://localhost:9090, type `http_requests_total` and press **Execute**.
+
+The monitoring data is lost when these pods restart. Your users and tasks are not.
+
 ## Stop, start, remove
 
 ```powershell

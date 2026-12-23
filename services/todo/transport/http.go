@@ -46,7 +46,7 @@ func NewHandler(endpoints endpoint.Set, logger *log.Logger) http.Handler {
 	})
 	// The mux redirects /docs to /docs/.
 	mux.Handle("/docs/", v5emb.New("Todo service", "/openapi.yaml", "/docs/"))
-	return mux
+	return observe(mux)
 }
 
 // maxBodyBytes is the largest request body that is read.

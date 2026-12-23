@@ -49,9 +49,11 @@ func main() {
 	log.Fatal(server.ListenAndServe())
 }
 
-// setup loads the secret, creates the tables and builds the HTTP handler.
-// closeApp releases the database file. main does not call it, because the end of
-// the program releases the file.
+// setup loads the secret, creates the tables, starts tracing and builds the HTTP
+// handler.
+// closeApp sends the last spans and releases the database file. main does not
+// call it, because the end of the program releases the file; spans still waiting
+// are then lost.
 func setup(logger *log.Logger) (handler http.Handler, closeApp func(), err error) {
 	secret, err := loadSecret()
 	if err != nil {
@@ -72,7 +74,10 @@ func setup(logger *log.Logger) (handler http.Handler, closeApp func(), err error
 	if err != nil {
 		return nil, nil, errors.Join(err, st.Close())
 	}
-	return transport.NewHandler(endpoint.New(svc, logger), logger), func() { st.Close() }, nil
+	// Tracing is started first, because the handler takes its tracer from it.
+	stopTracing := startTracing(logger)
+	handler = transport.NewHandler(endpoint.New(svc, logger), logger)
+	return handler, func() { stopTracing(); st.Close() }, nil
 }
 
 func migrateUp(dbPath string) (err error) {

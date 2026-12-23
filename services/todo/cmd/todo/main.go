@@ -73,7 +73,9 @@ func setup(logger *log.Logger) (handler http.Handler, closeApp func(), err error
 	}
 	limiter := store.NewLimiter(envOr("VALKEY_ADDR", "localhost:6379"))
 	endpoints := endpoint.New(service.New(st), limiter, secret, logger)
+	stopTracing := startTracing(logger)
 	closeApp = func() {
+		stopTracing()
 		limiter.Close()
 		st.Close()
 	}

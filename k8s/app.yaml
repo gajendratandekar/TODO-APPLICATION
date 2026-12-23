@@ -57,6 +57,8 @@ spec:
           env:
             - name: AUTH_DB
               value: /data/auth.db
+            - name: OTEL_EXPORTER_OTLP_ENDPOINT
+              value: http://jaeger:4318
             - name: JWT_SECRET
               valueFrom:
                 secretKeyRef: {name: jwt, key: JWT_SECRET}
@@ -101,6 +103,8 @@ spec:
               value: /data/todos.db
             - name: VALKEY_ADDR
               value: valkey:6379
+            - name: OTEL_EXPORTER_OTLP_ENDPOINT
+              value: http://jaeger:4318
             - name: JWT_SECRET
               valueFrom:
                 secretKeyRef: {name: jwt, key: JWT_SECRET}

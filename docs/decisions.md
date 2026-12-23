@@ -113,3 +113,15 @@ The owner asked to start issue #8 and agreed to install `k3d` 5.9.0 and download
 | D55 | The Kubernetes files are in `k8s/`. Each service runs one copy, because SQLite allows one writer, and keeps its database on a persistent volume, so data survives a restart. |
 | D56 | `JWT_SECRET` is given to Kubernetes as a Secret made from the local `.env` file. It is never written into a file in Git. |
 | D57 | This settles D15: the `todo` readiness check uses `/openapi.yaml`, not `/health`, so `todo` keeps receiving requests while Valkey is down. |
+
+## Monitoring (issue #9), chosen by the supervisor
+
+The owner asked to start issue #9 and agreed to download Prometheus, Grafana, Jaeger and the Go libraries for them.
+
+| # | Decision |
+| :--- | :--- |
+| D58 | Each service has `GET /metrics` (no token, not rate limited), made with `github.com/prometheus/client_golang`: `http_requests_total` and the histogram `http_request_duration_seconds`, with labels `method`, `route` and `status`. `route` is the pattern, such as `/v1/todos/{id}`, never a real id. Unknown addresses use `other`. Made-up HTTP methods show as `other`. Calls to `/metrics` are not counted. |
+| D59 | Traces use OpenTelemetry and are sent by OTLP over HTTP only when `OTEL_EXPORTER_OTLP_ENDPOINT` is set; otherwise tracing is off. Each request is one span named like `GET /v1/todos/{id}`. In `todo`, the rate limit check is a child span. Spans never hold headers, bodies, emails or tokens. A tracing problem never fails a request. Calls to `/metrics` are not traced. |
+| D60 | Prometheus, Grafana and Jaeger run in the same cluster, from `k8s/monitoring.yaml`, with fixed image versions. They are reached with `kubectl port-forward`, so the cluster does not need to be made again. Their data is not kept after a restart. |
+| D61 | Grafana opens without a password, view only, with one ready-made dashboard. This is safe only because it is reached from this computer alone. |
+| D62 | Tests: `/metrics` counts a request under its route pattern and holds no ids; it needs no token; a request makes a span with the right name; with no endpoint set, the service works with tracing off. |
