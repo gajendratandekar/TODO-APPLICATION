@@ -32,12 +32,14 @@ Client / Swagger UI / k6
 .
 ├── docs/
 │   ├── user-stories.md         # User stories & acceptance criteria
+│   ├── schema.dbml             # Database design
 │   ├── github-issues-plan.md   # GitHub Issues tracking plan
 │   └── decisions.md            # Agreed decisions
 ├── features/
 │   ├── auth.feature            # Gherkin specs for auth service
 │   └── todo.feature            # Gherkin specs for todo service
-├── services/                   # (Upcoming) auth & todo Go services
+├── services/                   # The auth and todo Go services
+├── tests/                      # End-to-end tests (see tests/README.md)
 ├── k8s/                        # (Upcoming) Kubernetes manifests for k3d/kind
 └── loadtest/                   # (Upcoming) k6 load test scripts
 ```
@@ -52,3 +54,29 @@ All work is tracked in GitHub Issues and commits follow **Conventional Commits**
 - `docs: ...` — documentation, user stories, Gherkin, DBML
 - `test: ...` — unit, E2E, or load tests
 - `chore: ...` — setup, tooling, Docker, Kubernetes configs
+
+---
+
+## Run it
+
+Create a file named `.env` in the project root with one line. Use your own random text of at least 32 characters, without spaces or `#`. Git ignores this file.
+
+```text
+JWT_SECRET=replace-this-with-your-own-long-random-text
+```
+
+Start each service in its own terminal, from the project root:
+
+```powershell
+cd services/auth
+go run ./cmd/auth
+```
+
+```powershell
+cd services/todo
+go run ./cmd/todo
+```
+
+Then open http://localhost:8081/docs (register and log in) and http://localhost:8082/docs. In the second page, press **Authorize** and paste the `access_token`.
+
+Without Valkey the `todo` service still works, but it has no request limit and `/health` reports `503`.

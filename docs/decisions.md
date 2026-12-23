@@ -83,3 +83,10 @@ Agreed with the project owner on 2026-12-23. If another document disagrees, this
 | D44 | Title and description lengths are counted in characters. In an update, a missing or `null` field stays as it is. |
 | D45 | Settings: `TODO_DB` (default `todos.db`) and `VALKEY_ADDR` (default `localhost:6379`). |
 | D46 | Tests: every scenario in `features/todo.feature` and every point of US-03 to US-08, through HTTP with a real temporary database and `miniredis`, including Valkey being down. |
+
+## End-to-end tests (issue #6), chosen by the supervisor under D24
+
+| # | Decision |
+| :--- | :--- |
+| D47 | The tests are written in Go, in `tests/` with its own `go.mod`. They build and start both services with a temporary secret and temporary databases. No Gherkin library: each test is named after its scenario. |
+| D48 | Tests: every scenario in both `.feature` files. The rate limit scenario needs a real Valkey at `E2E_VALKEY_ADDR`; without it, that test is reported as skipped. |
