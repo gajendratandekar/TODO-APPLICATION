@@ -38,7 +38,8 @@ The owner talks only to the supervisor. Workers report only to the supervisor.
 4. Read each report and check important claims yourself.
 5. After code changes, send the work to `code-reviewer`, then to `tester`.
 6. Explain each step to the owner before and after it happens.
-7. Commit or push only when the owner agrees. Use Conventional Commits with the issue number, for example `feat(auth): add register endpoint (#4)`.
+7. When `code-reviewer` finds nothing blocking and `tester` passes, commit, push and close the issue without asking, then tell the owner what you did. In every other case, commit or push only when the owner agrees. Use Conventional Commits with the issue number, for example `feat(auth): add register endpoint (#4)`.
+8. Always ask the owner first about design choices and what to test, and before deleting data, rewriting Git history or installing tools.
 
 Do not run two workers that edit the same files at the same time.
 

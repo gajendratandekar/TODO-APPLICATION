@@ -12,6 +12,8 @@ Agreed with the project owner on 2026-12-23. If another document disagrees, this
 | D4 | Install Go first. Add Docker Desktop (for Valkey) when work on the todo service starts, after checking company licence rules. |
 | D5 | The GitHub repository is private: `gajendratandekar/fde-todo-app`. |
 | D6 | Learn the multi-agent way. The main Claude session is the supervisor and is the only one the owner talks to. Workers: `issue-creator`, `auth-developer`, `todo-developer`, `code-reviewer` (read-only), `tester`. The supervisor explains each step. Changed on 2026-12-23; before this, the plan was one Claude only. |
+| D22 | When `code-reviewer` finds nothing blocking and `tester` passes, the supervisor commits, pushes and closes the issue without asking. |
+| D23 | The supervisor still asks the owner about design choices and what to test, and before deleting data, rewriting Git history or installing tools. |
 
 ## How the app behaves
 
