@@ -16,6 +16,8 @@ This document defines **what** the `auth` and `todo` services must do before any
 - Password must be hashed with `bcrypt` before storing; `password` or `password_hash` must **never** appear in the response or logs.
 - Duplicate email returns `409 Conflict` with error code `email_already_exists`.
 - Missing/invalid email or password shorter than 8 characters returns `400 Bad Request` with error code `validation_error`.
+- Emails are not case sensitive.
+- A password longer than 72 bytes returns `400 Bad Request` with error code `validation_error`.
 
 ---
 
@@ -26,6 +28,7 @@ This document defines **what** the `auth` and `todo` services must do before any
 
 **Acceptance Criteria:**
 - Matching email and password returns `200 OK` with `access_token`, `token_type` (`"Bearer"`), and `expires_in`.
+- The token expires after 1 hour.
 - Wrong password or unregistered email returns `401 Unauthorized` with error code `invalid_credentials` (without revealing whether the email exists).
 - Missing email or password returns `400 Bad Request` with error code `validation_error`.
 
@@ -42,7 +45,9 @@ This document defines **what** the `auth` and `todo` services must do before any
 - Valid JWT + non-empty `title` (1–200 characters) + optional `description` creates a todo owned by the logged-in `user_id`.
 - New todo starts with `status = "pending"` unless specified as `"pending"` or `"in_progress"`.
 - Returns `201 Created` with the created todo (`id`, `user_id`, `title`, `description`, `status`, `created_at`, `updated_at`).
-- Blank/whitespace-only `title` returns `400 Bad Request`.
+- Spaces at the start and end of `title` are removed. A blank `title` returns `400 Bad Request`.
+- `description` is at most 2,000 characters.
+- A new todo with `status = "completed"` returns `400 Bad Request`.
 - Missing/invalid/expired JWT returns `401 Unauthorized`.
 
 ---
@@ -67,7 +72,8 @@ This document defines **what** the `auth` and `todo` services must do before any
 
 **Acceptance Criteria:**
 - Valid JWT returns `200 OK` with an array of todos belonging **only** to the authenticated user (empty array `[]` if none exist).
-- Supports optional query filter `?status=pending|in_progress|completed` and pagination (`limit`, `offset` or `cursor`).
+- Supports optional query filter `?status=pending|in_progress|completed` and pagination with `limit` (default 20, maximum 100) and `offset`.
+- Newest todos come first.
 - Invalid `status` query value returns `400 Bad Request`.
 - Missing/invalid JWT returns `401 Unauthorized`.
 
@@ -81,6 +87,8 @@ This document defines **what** the `auth` and `todo` services must do before any
 **Acceptance Criteria:**
 - Valid JWT + owner todo ID updates provided fields (`title`, `description`, `status`) and updates `updated_at`.
 - Allowed `status` values are strictly `pending`, `in_progress`, `completed`.
+- A todo can move between any of these statuses.
+- The title and description rules from US-03 also apply here.
 - Invalid `status` or empty `title` returns `400 Bad Request`.
 - Missing todo ID or another user's todo returns `404 Not Found`.
 - Returns `200 OK` with the updated todo.
@@ -96,18 +104,20 @@ This document defines **what** the `auth` and `todo` services must do before any
 - Valid JWT + owner todo ID deletes the todo and returns `204 No Content`.
 - Deleting a non-existent todo or another user's todo returns `404 Not Found`.
 - Subsequent `GET` on the deleted ID returns `404 Not Found`.
+- Delete is permanent.
 
 ---
 
 ### US-08: Distributed Rate Limiting (Valkey)
 **As a** platform operator,  
-**I want to** limit excessive API requests per user/IP using Valkey,  
+**I want to** limit excessive API requests per user using Valkey,  
 **So that** one abusive client cannot overload the service.
 
 **Acceptance Criteria:**
-- Requests exceeding the configured threshold within the window (e.g., 60 requests/minute) are rejected with `429 Too Many Requests`.
+- On the `todo` service, more than 60 requests per minute from one logged-in user are rejected with `429 Too Many Requests`.
 - Response includes a `Retry-After` header and JSON error `{"error": {"code": "rate_limited", "message": "..."}}`.
 - Rate-limit counters live in **Valkey**, not in-process memory.
+- If Valkey is down, requests are allowed and a warning is logged.
 
 ---
 

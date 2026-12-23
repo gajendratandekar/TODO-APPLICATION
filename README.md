@@ -32,7 +32,8 @@ Client / Swagger UI / k6
 .
 ├── docs/
 │   ├── user-stories.md         # User stories & acceptance criteria
-│   └── github-issues-plan.md   # GitHub Issues tracking plan
+│   ├── github-issues-plan.md   # GitHub Issues tracking plan
+│   └── decisions.md            # Agreed decisions
 ├── features/
 │   ├── auth.feature            # Gherkin specs for auth service
 │   └── todo.feature            # Gherkin specs for todo service
