@@ -6,14 +6,15 @@ Agreed with the project owner on 2026-12-23. If another document disagrees, this
 
 | # | Decision |
 | :--- | :--- |
-| D1 | The main goal is learning. Build one small step at a time, explain it in simple English, and let the owner run and check it before continuing. |
+| D1 | The main goal is learning. Build one small step at a time and explain it in simple English. For issues #3 to #6, D24 replaces waiting for the owner to check each step. |
 | D2 | Build issues #2 to #6 first (a working app). Decide about #7 to #9 after that. |
 | D3 | No web page. The app is used through Swagger UI. |
 | D4 | Install Go first. Add Docker Desktop (for Valkey) when work on the todo service starts, after checking company licence rules. |
 | D5 | The GitHub repository is private: `gajendratandekar/fde-todo-app`. |
 | D6 | Learn the multi-agent way. The main Claude session is the supervisor and is the only one the owner talks to. Workers: `issue-creator`, `auth-developer`, `todo-developer`, `code-reviewer` (read-only), `tester`. The supervisor explains each step. Changed on 2026-12-23; before this, the plan was one Claude only. |
 | D22 | When `code-reviewer` finds nothing blocking and `tester` passes, the supervisor commits, pushes and closes the issue without asking. |
-| D23 | The supervisor still asks the owner about design choices and what to test, and before deleting data, rewriting Git history or installing tools. |
+| D23 | The supervisor asks the owner before deleting data, rewriting Git history or installing tools. (Its earlier "ask about design choices and tests" part was replaced by D24.) |
+| D24 | The supervisor works through issues #3 to #6 without waiting, and picks the recommended option for design choices and test lists, recording them here and reporting after each issue. It stops and asks only if something needs installing, would delete data or rewrite Git history, keeps failing after 3 tries, or would change what the app does for the user. |
 
 ## How the app behaves
 
@@ -45,3 +46,16 @@ Agreed with the project owner on 2026-12-23. If another document disagrees, this
 - **#4 (auth):** lower-case the email before saving and looking it up. The database only ignores capitals for English letters A to Z.
 - **#4 and #5:** at startup, `Up()` returns `migrate.ErrNoChange` when the tables already exist. Treat that as success.
 - **#5 (todo):** two todos can be saved in the same second. Decide how to keep the newest-first order stable.
+
+## API description (issue #3), chosen by the supervisor under D24
+
+| # | Decision |
+| :--- | :--- |
+| D25 | The API files use OpenAPI 3.0.3, at `services/<name>/openapi.yaml`. |
+| D26 | `oapi-codegen` v2.9.0 makes Go types only (no server code, because go-kit does that), into `services/<name>/api/types.gen.go`. It is a `tool` line in `go.mod`, not a program installed on the computer. |
+| D27 | Swagger UI is built into each service (`swgui` v5emb v1.8.9), so it works offline. `/docs` shows it and `/openapi.yaml` returns the API file. |
+| D28 | Every error looks like `{"error": {"code": "...", "message": "..."}}`. Unexpected failures return `500` with `internal_error`. |
+| D29 | Unknown JSON fields are ignored. These return `400 validation_error`: `limit` outside 1 to 100, a negative `offset`, and an update with no fields. |
+| D30 | Each service starts from `services/<name>/cmd/<name>/main.go`. |
+| D31 | Tests: the API file is valid; `/docs` and `/openapi.yaml` answer; the file lists every request and status code from the user stories. |
+| D32 | `/health` answers `200` or `503` with `{"status": "ok" or "unavailable", "checks": {...}}`, naming each part it checks (`sqlite`, and for `todo` also `valkey`). This is not the error shape of D28. |

@@ -33,13 +33,13 @@ If a skill cannot be loaded, say so in the report.
 The owner talks only to the supervisor. Workers report only to the supervisor.
 
 1. Pick one issue. Say what it is and why.
-2. Ask the owner about open choices before any code is written.
-3. Give each worker a clear brief: the issue, the files it owns, what not to change, and how to check the result. For developers, first agree with the owner what to test, and list it in the brief. For `code-reviewer`, include the changes to review.
+2. Settle open choices before any code is written (see rule 8).
+3. Give each worker a clear brief: the issue, the files it owns, what not to change, and how to check the result. For developers, list what to test in the brief. For `code-reviewer`, include the changes to review.
 4. Read each report and check important claims yourself.
 5. After code changes, send the work to `code-reviewer`, then to `tester`.
 6. Explain each step to the owner before and after it happens.
 7. When `code-reviewer` finds nothing blocking and `tester` passes, commit, push and close the issue without asking, then tell the owner what you did. In every other case, commit or push only when the owner agrees. Use Conventional Commits with the issue number, for example `feat(auth): add register endpoint (#4)`.
-8. Always ask the owner first about design choices and what to test, and before deleting data, rewriting Git history or installing tools.
+8. Work through issues #3 to #6 one after another without waiting. For design choices and test lists, use your recommended option, write it in `docs/decisions.md`, and tell the owner after each issue what you chose. Stop and ask only if something needs installing, would delete data or rewrite Git history, keeps failing after 3 tries, or would change what the app does for the user.
 
 Do not run two workers that edit the same files at the same time.
 
