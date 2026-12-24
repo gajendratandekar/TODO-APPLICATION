@@ -1,0 +1,16 @@
+flowchart TB
+    subgraph BUILD["Building"]
+        CC["Claude Code and agents"] --> CODE["Go code with go-kit"]
+        CODE --> GIT["Git and GitHub"]
+    end
+    subgraph RUN["Running"]
+        CODE --> IMG["Docker images"] --> K8S["Kubernetes, made by k3d"]
+        K8S --> APP["auth and todo"]
+        APP --> SQL["SQLite"]
+        APP --> VK["Valkey"]
+    end
+    subgraph CHECK["Checking"]
+        K6["k6"] --> APP
+        APP --> PR["Prometheus"] --> GR["Grafana"]
+        APP --> JA["Jaeger"]
+    end

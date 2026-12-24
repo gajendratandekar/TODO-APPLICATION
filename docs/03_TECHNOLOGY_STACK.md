@@ -77,3 +77,31 @@ Versions come from `go.mod`, the Kubernetes files and `docs/decisions.md`.
 | Plugins `mattpocock-skills` and `andrej-karpathy-skills` | Instruction packs the agents load |
 
 The **app itself** uses no AI model, no AI API, no agent framework and no vector database.
+
+## Why each technology? The reasons
+
+**An honest note first.** Go, go-kit, SQLite, Valkey, Kubernetes, k6 and the monitoring tools were part of the project plan from the start. The plan does not record *why* they were picked. The reasons below explain what each one does for this project. Where a choice was written down, the decision number is shown.
+
+| Technology | The problem | Why this one helps | Without it | Another option |
+| :--- | :--- | :--- | :--- | :--- |
+| **Go** | We need a language for two server programs | Builds one small program file, has a web server built in, easy to read | | Java, Python, Node.js |
+| **go-kit** | Code gets mixed up as it grows | Forces clear layers, so each file has one job | One big file that is hard to test | Plain `net/http` (shorter for an app this small) |
+| **SQLite** | Accounts and tasks must survive a restart | The database is one file; no server to install | Data would vanish | PostgreSQL (needed for many copies of the app) |
+| **Valkey** | Count each user's requests quickly | Kept in memory, can add 1 and set an end time in one step, open source | Counts would live inside one program and reset with it | Redis, or counting in Go memory |
+| **JWT token** | `todo` must know who you are | `todo` can check it alone, without asking `auth` | `todo` would call `auth` on every request | Session stored on the server |
+| **bcrypt** | A stolen database must not reveal passwords | Deliberately slow, so guessing is expensive | Passwords readable | Argon2 |
+| **OpenAPI and Swagger UI** (D25, D27) | We have no screen, and need a clear list of requests | The description also becomes a try-it page | You would type requests by hand | Postman |
+| **Docker** | "It works on my computer" | Packs the program with what it needs, so it runs the same elsewhere | Install and set up by hand on each machine | Podman |
+| **Kubernetes** | Programs crash, and several must run together | Restarts them, connects them by name, keeps disks and secrets | You watch and restart them yourself | Docker Compose (simpler, and enough for this size) |
+| **k3d** (D53) | A real Kubernetes is big and often costs money | A small one on your laptop, inside Docker | | kind, minikube |
+| **k6** (D49) | One person clicking cannot show behaviour under many requests | Acts as several users at once and checks every answer | You would not know whether the limit really blocks | JMeter |
+| **Prometheus** (D58) | "How many requests? How many errors?" | Collects these numbers every few seconds | Only log lines to read | |
+| **Grafana** (D61) | Raw numbers are hard to read | Draws charts from them | | |
+| **OpenTelemetry and Jaeger** (D59) | "Where did this request spend its time?" | Shows each step with its duration | Guesswork | Zipkin |
+| **GitHub issues** | Work must be split and tracked | Each piece has a number that commits can point to | Easy to forget what is left | |
+
+### If someone asks "was all this needed?"
+
+No. For a to-do list used by a few people, Go and SQLite would be enough. Kubernetes, Valkey and the monitoring tools are here mainly **to learn** how larger systems are run (decision D1). Saying this openly is a good answer in an interview.
+
+The other options in the table were not tried or compared in this project.

@@ -59,6 +59,8 @@ All work is tracked in GitHub Issues and commits follow **Conventional Commits**
 
 ## Run it
 
+Full step-by-step instructions, from installing the software: [SETUP.md](SETUP.md). The short version:
+
 Create a file named `.env` in the project root with one line. Use your own random text of at least 32 characters, without spaces or `#`. Git ignores this file.
 
 ```text

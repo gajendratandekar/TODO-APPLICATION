@@ -1,0 +1,8 @@
+sequenceDiagram
+    participant T as todo
+    participant V as Valkey
+    T->>V: INCR key (add 1)
+    T->>V: EXPIRE key 60 NX (start the minute once)
+    T->>V: PTTL key (time left)
+    V-->>T: count and time left
+    T->>T: count over 60 means answer 429

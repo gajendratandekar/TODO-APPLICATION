@@ -1,0 +1,3 @@
+flowchart LR
+    R["request"] --> S["span: POST /v1/todos"] --> C["child span: rate limit check"]
+    S --> E["sent in the background by OTLP, port 4318"] --> J["Jaeger, page on port 16686"]

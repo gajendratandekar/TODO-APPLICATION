@@ -41,6 +41,7 @@ Simple-English documentation of the FDE Todo Application, written on 2026-12-24 
 | 21 | [Troubleshooting](21_TROUBLESHOOTING.md) |
 | 22 | [Glossary](22_GLOSSARY.md) |
 | 23 | [End-to-end walkthrough](23_END_TO_END_SYSTEM_WALKTHROUGH.md) |
+| 24 | [Every technology, explained deeply](24_TECHNOLOGY_DEEP_DIVE.md) |
 
 - [Diagrams](diagrams/) (copies of the diagrams in the documents)
 - [Audit report](DOCUMENTATION_AUDIT.md)

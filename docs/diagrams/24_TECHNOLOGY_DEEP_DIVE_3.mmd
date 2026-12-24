@@ -1,0 +1,4 @@
+flowchart TD
+    A["service starts"] --> B{"is step 1 already applied?"}
+    B -->|no| C["run 000001 up.sql"] --> D["remember it in schema_migrations"]
+    B -->|yes| E["do nothing"]
