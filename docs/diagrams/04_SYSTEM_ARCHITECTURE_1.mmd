@@ -1,0 +1,12 @@
+flowchart LR
+    U["You: browser, k6 or any program"]
+    A["auth service, port 8081"]
+    T["todo service, port 8082"]
+    ADB[("auth.db")]
+    TDB[("todos.db")]
+    V[("Valkey")]
+    U -->|"register, login"| A
+    U -->|"task requests with token"| T
+    A --> ADB
+    T --> TDB
+    T -->|"count requests"| V

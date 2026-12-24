@@ -1,0 +1,17 @@
+erDiagram
+    USERS {
+        text id PK
+        text email UK
+        text password_hash
+        text created_at
+    }
+    TODOS {
+        text id PK
+        text user_id
+        text title
+        text description
+        text status
+        text created_at
+        text updated_at
+    }
+    USERS ||..o{ TODOS : "owns, by user_id, not enforced"

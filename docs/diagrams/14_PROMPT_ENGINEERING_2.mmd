@@ -1,0 +1,10 @@
+sequenceDiagram
+    participant S as Supervisor
+    participant D as todo-developer
+    participant R as code-reviewer
+    S->>D: brief
+    D-->>S: report
+    S->>R: list of changed files
+    R-->>S: findings
+    S->>D: fix these points
+    D-->>S: report

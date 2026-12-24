@@ -1,0 +1,28 @@
+sequenceDiagram
+    participant U as You
+    participant O as transport observe
+    participant H as go-kit server
+    participant M as endpoint middleware
+    participant S as service
+    participant D as todos.db
+    participant V as Valkey
+    U->>O: POST /v1/todos with token
+    O->>O: find route, start span, start timer
+    O->>H: pass the request on
+    H->>H: copy headers into context
+    H->>H: decodeJSON reads the body
+    H->>M: call the create endpoint
+    M->>M: authenticate checks the token
+    M->>V: INCR, EXPIRE NX, PTTL
+    V-->>M: count and time left
+    M->>M: rejectUnreadable
+    M->>S: Create(userID, title, description, status)
+    S->>S: clean title, check rules, make id
+    S->>D: INSERT
+    D-->>S: done
+    S-->>M: the new todo
+    M-->>H: api.Todo
+    H-->>O: status 201 and JSON
+    H->>H: logRequest writes one log line
+    O->>O: count, time, end span
+    O-->>U: 201 Created

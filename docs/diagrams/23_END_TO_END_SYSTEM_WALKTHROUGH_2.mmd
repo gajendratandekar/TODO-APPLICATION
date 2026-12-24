@@ -1,0 +1,21 @@
+sequenceDiagram
+    participant Y as You
+    participant S as Supervisor
+    participant D as todo-developer
+    participant R as code-reviewer
+    participant T as tester
+    Y->>S: carry on
+    S->>D: brief for issue 5
+    D-->>S: code and report
+    S->>R: review these files
+    R-->>S: findings
+    S->>D: fix them
+    D-->>S: report
+    par second review
+        S->>R: check again
+        R-->>S: result
+    and testing
+        S->>T: test it
+        T-->>S: results
+    end
+    S-->>Y: summary

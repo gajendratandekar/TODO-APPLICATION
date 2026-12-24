@@ -1,0 +1,5 @@
+flowchart TD
+    ST["store returns an error"] --> SV["service may translate it"]
+    SV --> EP["endpoint: logErrors writes it down"]
+    EP --> TR["transport: encodeError picks the status"]
+    TR --> U["you get code and message"]

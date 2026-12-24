@@ -1,0 +1,3 @@
+flowchart LR
+    C["Client"] --> R["router"] --> D["decode"] --> E["endpoint and middleware"] --> S["service"] --> ST["store"]
+    ST --> S --> E --> EN["encode"] --> C

@@ -1,0 +1,9 @@
+sequenceDiagram
+    participant U as You
+    participant A as auth
+    participant T as todo
+    U->>A: email and password
+    A-->>U: token, valid 1 hour
+    U->>T: request with token
+    T->>T: check signature with the shared secret
+    T-->>U: your data

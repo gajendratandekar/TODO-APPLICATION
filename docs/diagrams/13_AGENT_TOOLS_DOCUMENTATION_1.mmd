@@ -1,0 +1,9 @@
+sequenceDiagram
+    participant A as Agent
+    participant C as Claude Code
+    participant P as Your computer
+    A->>C: I want to use a tool
+    C->>C: is it allowed?
+    C->>P: run it
+    P-->>C: result
+    C-->>A: result

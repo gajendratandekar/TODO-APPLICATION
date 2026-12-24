@@ -1,0 +1,23 @@
+flowchart TB
+    U["You, the owner"]
+    S["Supervisor: main Claude session"]
+    IC["issue-creator"]
+    AD["auth-developer"]
+    TD["todo-developer"]
+    CR["code-reviewer"]
+    TE["tester"]
+    R[("Project files")]
+    GH[("GitHub issues")]
+    U <-->|"requests, questions, results"| S
+    S <-->|"brief and report"| IC
+    S <-->|"brief and report"| AD
+    S <-->|"brief and report"| TD
+    S <-->|"brief and report"| CR
+    S <-->|"brief and report"| TE
+    AD -->|"edits services/auth"| R
+    TD -->|"edits services/todo"| R
+    TE -->|"edits tests and loadtest"| R
+    CR -.->|reads| R
+    IC -->|manages| GH
+    S -->|"docs, k8s, commits"| R
+    S -->|closes| GH

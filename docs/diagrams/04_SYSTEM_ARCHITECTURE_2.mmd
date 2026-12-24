@@ -1,0 +1,24 @@
+flowchart TB
+    subgraph AUTH["auth service"]
+        AM["cmd/auth: main and tracing"]
+        AT["transport: handler and observe"]
+        AE["endpoint: register, login, health"]
+        AS["service: rules, bcrypt, token"]
+        AST["store: SQL"]
+        AT --> AE --> AS --> AST
+        AM -.builds.-> AT
+    end
+    subgraph TODO["todo service"]
+        TM["cmd/todo: main and tracing"]
+        TT["transport: http and observe"]
+        TE["endpoint: log, token check, limit, action"]
+        TS["service: task rules"]
+        TST["store: SQL"]
+        TL["store: Limiter"]
+        TT --> TE --> TS --> TST
+        TE --> TL
+        TM -.builds.-> TT
+    end
+    AST --> ADB[("auth.db")]
+    TST --> TDB[("todos.db")]
+    TL --> V[("Valkey")]

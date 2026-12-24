@@ -1,0 +1,3 @@
+flowchart LR
+    J1["JSON you send"] --> R["api.CreateTodoRequest"] --> S["store.Todo"] --> DB[("row in todos")]
+    DB --> S2["store.Todo"] --> A["api.Todo"] --> J2["JSON you receive"]

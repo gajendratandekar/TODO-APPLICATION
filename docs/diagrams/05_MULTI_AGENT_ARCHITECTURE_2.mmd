@@ -1,0 +1,12 @@
+flowchart TD
+    A["Owner asks for an issue"] --> B["Supervisor settles design choices"]
+    B --> C["Developers build"]
+    C --> D["code-reviewer reads the changes"]
+    D --> E{"Blocking problem?"}
+    E -->|yes| F["Supervisor sends it back to the developer"]
+    F --> D
+    E -->|no| G["tester runs the app and tests"]
+    G --> H{"All pass?"}
+    H -->|no| F
+    H -->|yes| I["Supervisor commits, pushes, closes if you asked for this issue, else asks first"]
+    I --> J["Supervisor reports to you in simple English"]

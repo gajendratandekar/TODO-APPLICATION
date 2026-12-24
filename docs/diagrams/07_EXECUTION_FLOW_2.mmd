@@ -1,0 +1,14 @@
+flowchart TD
+    A["Request arrives"] --> B{"Known address and method?"}
+    B -->|no| N["404 or 405, plain text"]
+    B -->|yes| C{"Task request?"}
+    C -->|no| R["register, login, health or docs"]
+    C -->|yes| D{"Good token?"}
+    D -->|no| E["401"]
+    D -->|yes| F{"Over 60 this minute?"}
+    F -->|yes| G["429 with Retry-After"]
+    F -->|no| H{"Input readable and valid?"}
+    H -->|no| I["400"]
+    H -->|yes| J{"Task found, if one is named?"}
+    J -->|no| K["404"]
+    J -->|yes| L["200, 201 or 204"]

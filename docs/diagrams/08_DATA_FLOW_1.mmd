@@ -1,0 +1,10 @@
+flowchart LR
+    P["password"] --> B["bcrypt"] --> H["password_hash in auth.db"]
+    UID["user id"] --> TK["token signed with JWT_SECRET"]
+    TK --> CK["todo checks the token"]
+    CK --> UID2["user id"]
+    UID2 --> Q["SQL filtered by user_id in todos.db"]
+    UID2 --> RL["counter in Valkey"]
+    REQ["every request to auth and todo"] --> NUM["method, route, time, and status"]
+    NUM --> PR["Prometheus"] --> GR["Grafana"]
+    NUM --> JA["Jaeger"]

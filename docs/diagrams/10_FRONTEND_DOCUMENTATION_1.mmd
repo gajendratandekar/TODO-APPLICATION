@@ -1,0 +1,9 @@
+sequenceDiagram
+    participant B as Your browser
+    participant S as Service
+    B->>S: GET /docs/
+    S-->>B: the Swagger UI page
+    B->>S: GET /openapi.yaml
+    S-->>B: list of requests
+    B->>S: your request, sent by the page
+    S-->>B: JSON answer, shown on the page

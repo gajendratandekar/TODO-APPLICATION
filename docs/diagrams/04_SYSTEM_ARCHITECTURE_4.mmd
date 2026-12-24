@@ -1,0 +1,21 @@
+flowchart TB
+    PC["Your laptop: 127.0.0.1 ports 8081 and 8082"]
+    subgraph DOCKER["Docker Desktop"]
+        subgraph CL["k3d cluster todo, one node, namespace todo"]
+            SA["Service auth, NodePort 30081"] --> PA["pod auth"]
+            ST["Service todo, NodePort 30082"] --> PT["pod todo"]
+            PA --> VA[("volume auth-data")]
+            PT --> VT[("volume todo-data")]
+            PT --> PV["pod valkey"]
+            PA -->|traces| J["pod jaeger"]
+            PT -->|traces| J
+            P["pod prometheus"] -->|"reads /metrics"| PA
+            P -->|"reads /metrics"| PT
+            G["pod grafana"] -->|queries| P
+        end
+    end
+    PC --> SA
+    PC --> ST
+    PC -.->|"port-forward"| G
+    PC -.->|"port-forward"| J
+    PC -.->|"port-forward"| P

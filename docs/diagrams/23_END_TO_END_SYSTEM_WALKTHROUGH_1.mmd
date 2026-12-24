@@ -1,0 +1,17 @@
+sequenceDiagram
+    participant A as Alice
+    participant AU as auth
+    participant TO as todo
+    participant DB as databases
+    participant VK as Valkey
+    participant MO as monitoring
+    A->>AU: register
+    AU->>DB: save user
+    A->>AU: log in
+    AU-->>A: token
+    A->>TO: create "Buy milk" with token
+    TO->>VK: count request
+    TO->>DB: save task
+    TO-->>A: 201 and the task
+    MO->>TO: read /metrics
+    TO->>MO: send trace
