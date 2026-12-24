@@ -57,6 +57,43 @@ flowchart LR
 
 Inside each service the code has four **layers** (steps a request passes through): **transport** (reads the web request), **endpoint** (one action, plus checks), **service** (the rules), **store** (the database).
 
+### Full architecture (Kubernetes way)
+
+```mermaid
+flowchart TB
+    U["You: browser or k6, on your computer"]
+    subgraph CLUSTER["k3d cluster todo (Kubernetes inside Docker)"]
+        subgraph AUTH["auth pod :8081"]
+            AT["transport"] --> AE["endpoint"] --> AS["service: password and token"] --> AST["store"]
+        end
+        subgraph TODO["todo pod :8082"]
+            TT["transport"] --> TE["endpoint: token check and limit"] --> TS["service: task rules"] --> TST["store"]
+        end
+        ADB[("auth.db on its own disk")]
+        TDB[("todos.db on its own disk")]
+        V[("Valkey pod")]
+        P["Prometheus pod"]
+        G["Grafana pod"]
+        J["Jaeger pod"]
+    end
+    U -->|"register, log in"| AT
+    U -->|"tasks, with token"| TT
+    AST --> ADB
+    TST --> TDB
+    TE -->|"count requests"| V
+    P -->|"reads /metrics"| AT
+    P -->|"reads /metrics"| TT
+    G -->|"asks for numbers"| P
+    AT -.->|"sends traces"| J
+    TT -.->|"sends traces"| J
+```
+
+- **Top:** you send requests to port 8081 or 8082.
+- **Two large boxes:** the two services, each with its four layers. A request goes through them from left to right.
+- **Cylinders:** where information is kept. Valkey only counts requests.
+- **Monitoring:** Prometheus collects numbers, Grafana draws them, Jaeger receives traces (dotted arrows).
+- You open Grafana and Jaeger with a port-forward (section 10).
+
 ## 3. Technologies used
 
 A **library** is ready-made code. A **tool** is a program you run.
