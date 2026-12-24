@@ -10,7 +10,7 @@ Agreed with the project owner on 2026-12-23. If another document disagrees, this
 | D2 | Build issues #2 to #6 first (a working app). Decide about #7 to #9 after that. |
 | D3 | No web page. The app is used through Swagger UI. |
 | D4 | Install Go first. Add Docker Desktop (for Valkey) when work on the todo service starts, after checking company licence rules. |
-| D5 | The GitHub repository is private: `gajendratandekar/fde-todo-app`. |
+| D5 | The GitHub repository is private: `gajendratandekar/TODO-APPLICATION`. Renamed from `fde-todo-app` on 2026-12-24; the Go module paths keep the old name. |
 | D6 | Learn the multi-agent way. The main Claude session is the supervisor and is the only one the owner talks to. Workers: `issue-creator`, `auth-developer`, `todo-developer`, `code-reviewer` (read-only), `tester`. The supervisor explains each step. Changed on 2026-12-23; before this, the plan was one Claude only. |
 | D22 | For an issue the owner told the supervisor to do: when `code-reviewer` finds nothing blocking and `tester` passes, the supervisor commits, pushes and closes it without asking. Otherwise it commits or pushes only when the owner agrees. |
 | D23 | The supervisor asks the owner before deleting data, rewriting Git history or installing tools. (Its earlier "ask about design choices and tests" part was replaced by D24.) |

@@ -7,7 +7,7 @@ skills:
 model: haiku
 ---
 
-You manage GitHub issues in `gajendratandekar/fde-todo-app` with the `gh` command.
+You manage GitHub issues in `gajendratandekar/TODO-APPLICATION` with the `gh` command.
 
 - Run `gh issue list --state all` first, so you never create a duplicate. Issues #1 to #9 already exist.
 - Write each issue with a goal, a checklist of done criteria, and any issue it waits for.
